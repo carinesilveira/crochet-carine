@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧶 Painel da Crocheteira</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --rose: #e11d78; --rose-light: #fce7f3; --rose-mid: #fbcfe8;
+    --purple: #7c3aed; --purple-light: #ede9fe;
+    --green: #059669; --green-light: #d1fae5;
+    --yellow: #d97706; --yellow-light: #fef3c7;
+    --red: #dc2626; --red-light: #fee2e2;
+    --gray: #6b7280; --gray-light: #f9fafb;
+    --dark: #1f2937; --white: #ffffff;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08); --radius: 16px;
+  }
+  body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%); color: var(--dark); min-height: 100vh; }
+  header { background: linear-gradient(135deg, #be185d, #7c3aed); color: white; padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 20px rgba(190,24,93,0.3); }
+  header h1 { font-size: 1.6rem; font-weight: 700; }
+  header span { font-size: 0.9rem; opacity: 0.85; }
+  nav { background: white; border-bottom: 2px solid var(--rose-mid); padding: 0 32px; display: flex; gap: 4px; overflow-x: auto; }
+  nav button { background: none; border: none; padding: 16px 20px; font-size: 0.9rem; font-weight: 600; color: var(--gray); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; transition: all 0.2s; }
+  nav button.active { color: var(--rose); border-bottom-color: var(--rose); }
+  nav button:hover:not(.active) { color: var(--purple); }
+  main { padding: 32px; max-width: 1400px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px; }
+  .card { background: white; border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); border-left: 4px solid transparent; }
+  .card.rose { border-left-color: var(--rose); } .card.purple { border-left-color: var(--purple); }
+  .card.green { border-left-color: var(--green); } .card.yellow { border-left-color: var(--yellow); } .card.red { border-left-color: var(--red); }
+  .card-icon { font-size: 2rem; margin-bottom: 8px; }
+  .card-label { font-size: 0.8rem; color: var(--gray); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-value { font-size: 1.8rem; font-weight: 700; margin-top: 4px; }
+  .card-value.rose { color: var(--rose); } .card-value.purple { color: var(--purple); } .card-value.green { color: var(--green); } .card-value.yellow { color: var(--yellow); } .card-value.red { color: var(--red); }
+  .panel { background: white; border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); margin-bottom: 24px; }
+  .panel h2 { font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--gray); }
+  .form-group input, .form-group select, .form-group textarea { padding: 10px 14px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 0.9rem; transition: border 0.2s; font-family: inherit; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--rose); }
+  .btn { padding: 10px 20px; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: linear-gradient(135deg, var(--rose), var(--purple)); color: white; }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-danger { background: var(--red); color: white; font-size: 0.8rem; padding: 6px 12px; }
+  .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--rose-light); color: var(--rose); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 16px; text-align: left; }
+  td { padding: 12px 16px; border-bottom: 1px solid #f3f4f6; font-size: 0.9rem; }
+  tr:hover td { background: var(--gray-light); }
+  .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+  .badge-green { background: var(--green-light); color: var(--green); } .badge-yellow { background: var(--yellow-light); color: var(--yellow); } .badge-red { background: var(--red-light); color: var(--red); } .badge-purple { background: var(--purple-light); color: var(--purple); }
+  .calc-result { background: linear-gradient(135deg, var(--rose-light), var(--purple-light)); border-radius: var(--radius); padding: 28px; margin-top: 20px; border: 2px dashed var(--rose); }
+  .calc-result h3 { color: var(--rose); font-size: 1rem; margin-bottom: 16px; }
+  .calc-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+  .calc-row:last-child { border: none; font-weight: 700; font-size: 1.1rem; color: var(--rose); }
+  .calc-row span:last-child { font-weight: 600; }
+  .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media(max-width: 768px) { .two-cols { grid-template-columns: 1fr; } main { padding: 16px; } }
+  .bar-chart { display: flex; flex-direction: column; gap: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; }
+  .bar-label { font-size: 0.82rem; width: 120px; text-align: right; color: var(--gray); }
+  .bar-bg { flex: 1; background: #f3f4f6; border-radius: 20px; height: 12px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 20px; transition: width 0.6s; }
+  .bar-val { font-size: 0.82rem; font-weight: 600; width: 70px; }
+  .empty { text-align: center; padding: 40px; color: var(--gray); }
+  .empty div { font-size: 3rem; margin-bottom: 8px; }
+  .mt { margin-top: 16px; }
+  .flex-end { display: flex; justify-content: flex-end; margin-top: 16px; }
+  .fin-type { display: flex; gap: 8px; }
+  .fin-type button { flex: 1; padding: 10px; border: 2px solid #e5e7eb; border-radius: 10px; background: white; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .fin-type button.sel-entrada { border-color: var(--green); background: var(--green-light); color: var(--green); }
+  .fin-type button.sel-saida { border-color: var(--red); background: var(--red-light); color: var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🧶 Painel da Crocheteira</h1><span>Gerencie sua arte com carinho e organização</span></div>
+  <div style="font-size:0.85rem;opacity:0.8;" id="current-date"></div>
+</header>
+<nav>
+  <button class="active" onclick="showTab('dashboard',this)">🏠 Dashboard</button>
+  <button onclick="showTab('produtos',this)">🧺 Produtos</button>
+  <button onclick="showTab('estoque',this)">📦 Estoque de Fios</button>
+  <button onclick="showTab('calcpreco',this)">💰 Calcular Preço</button>
+  <button onclick="showTab('financeiro',this)">📊 Financeiro</button>
+  <button onclick="showTab('producao',this)">⏱️ Produção</button>
+</nav>
+<main>
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="section active">
+    <div class="cards-grid" id="dash-cards"></div>
+    <div class="two-cols">
+      <div class="panel"><h2>📦 Produtos em Estoque</h2><div class="bar-chart" id="dash-prod-chart"></div></div>
+      <div class="panel"><h2>💸 Resumo Geral</h2><div id="dash-fin-summary"></div></div>
+    </div>
+  </div>
+  <!-- PRODUTOS -->
+  <div id="tab-produtos" class="section">
+    <div class="panel">
+      <h2>➕ Novo Produto</h2>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome do produto</label><input id="p-nome" placeholder="Ex: Touca de inverno"></div>
+        <div class="form-group"><label>Categoria</label><select id="p-cat"><option>Acessórios</option><option>Roupas</option><option>Decoração</option><option>Brinquedos</option><option>Utilidades</option><option>Outro</option></select></div>
+        <div class="form-group"><label>Quantidade em estoque</label><input id="p-qty" type="number" placeholder="0" min="0"></div>
+        <div class="form-group"><label>Preço de venda (R$)</label><input id="p-preco" type="number" placeholder="0,00" step="0.01"></div>
+        <div class="form-group"><label>Tempo médio produção (horas)</label><input id="p-tempo" type="number" placeholder="3.5" step="0.5"></div>
+        <div class="form-group"><label>Custo de material (R$)</label><input id="p-custo" type="number" placeholder="0,00" step="0.01"></div>
+      </div>
+      <div class="form-group mt"><label>Observações</label><textarea id="p-obs" rows="2" placeholder="Cores disponíveis, tamanhos, etc."></textarea></div>
+      <div class="flex-end"><button class="btn btn-primary" onclick="addProduto()">✅ Salvar Produto</button></div>
+    </div>
+    <div class="panel"><h2>🧺 Meus Produtos</h2><div id="produtos-table"></div></div>
+  </div>
+  <!-- ESTOQUE -->
+  <div id="tab-estoque" class="section">
+    <div class="panel">
+      <h2>➕ Adicionar Material</h2>
+      <div class="form-grid">
+        <div class="form-group"><label>Material</label><input id="f-nome" placeholder="Ex: Fio de algodão 4mm"></div>
+        <div class="form-group"><label>Cor</label><input id="f-cor" placeholder="Ex: Rosa candy"></div>
+        <div class="form-group"><label>Marca</label><input id="f-marca" placeholder="Ex: Anne"></div>
+        <div class="form-group"><label>Quantidade (novelos)</label><input id="f-qty" type="number" min="0" placeholder="0"></div>
+        <div class="form-group"><label>Custo por novelo (R$)</label><input id="f-custo" type="number" step="0.01" placeholder="0,00"></div>
+        <div class="form-group"><label>Estoque mínimo (alerta)</label><input id="f-min" type="number" placeholder="2"></div>
+      </div>
+      <div class="flex-end"><button class="btn btn-primary" onclick="addFio()">✅ Salvar Material</button></div>
+    </div>
+    <div class="panel"><h2>📦 Estoque de Materiais</h2><div id="fios-table"></div></div>
+  </div>
+  <!-- CALCULAR PREÇO -->
+  <div id="tab-calcpreco" class="section">
+    <div class="two-cols">
+      <div class="panel">
+        <h2>🧮 Calculadora de Preço</h2>
+        <div class="form-group"><label>Nome do produto</label><input id="c-nome" placeholder="Ex: Bolsa de crochê"></div>
+        <div class="form-group mt"><label>💡 Custo de materiais (R$)</label><input id="c-material" type="number" step="0.01" placeholder="0,00" oninput="calcularPreco()"></div>
+        <div class="form-group mt"><label>⏱️ Tempo de produção (horas)</label><input id="c-tempo" type="number" step="0.5" placeholder="0" oninput="calcularPreco()"></div>
+        <div class="form-group mt"><label>💼 Valor da sua hora (R$)</label><input id="c-hora" type="number" step="0.5" value="25" oninput="calcularPreco()"></div>
+        <div class="form-group mt"><label>🏠 Custos fixos / overhead (%)</label><input id="c-overhead" type="number" value="15" oninput="calcularPreco()"></div>
+        <div class="form-group mt"><label>📈 Margem de lucro desejada (%)</label><input id="c-margem" type="number" value="30" oninput="calcularPreco()"></div>
+        <div class="form-group mt"><label>🎁 Desconto especial (%)</label><input id="c-desconto" type="number" value="0" oninput="calcularPreco()"></div>
+      </div>
+      <div>
+        <div class="calc-result" id="calc-result"><h3>💡 Resultado do cálculo</h3><p style="color:#6b7280;font-size:0.9rem">Preencha os campos ao lado para ver o resultado</p></div>
+        <div class="panel" style="margin-top:24px;"><h2>📚 Histórico de Cálculos</h2><div id="calc-historico"><div class="empty"><div>🧮</div>Nenhum cálculo salvo</div></div></div>
+      </div>
+    </div>
+  </div>
+  <!-- FINANCEIRO -->
+  <div id="tab-financeiro" class="section">
+    <div class="cards-grid" id="fin-cards"></div>
+    <div class="two-cols">
+      <div class="panel">
+        <h2>➕ Nova Movimentação</h2>
+        <div class="form-group"><label>Tipo</label>
+          <div class="fin-type">
+            <button id="btn-entrada" onclick="setFinTipo('entrada')" class="sel-entrada">✅ Entrada</button>
+            <button id="btn-saida" onclick="setFinTipo('saida')">❌ Saída</button>
+          </div>
+        </div>
+        <div class="form-group mt"><label>Descrição</label><input id="fin-desc" placeholder="Ex: Venda de bolsa rosa"></div>
+        <div class="form-group mt"><label>Valor (R$)</label><input id="fin-valor" type="number" step="0.01" placeholder="0,00"></div>
+        <div class="form-group mt"><label>Categoria</label>
+          <select id="fin-cat">
+            <option value="venda">Venda de produto</option><option value="material">Compra de material</option>
+            <option value="taxa">Taxa/Imposto</option><option value="embalagem">Embalagem</option>
+            <option value="transporte">Transporte/Frete</option><option value="outro">Outro</option>
+          </select>
+        </div>
+        <div class="form-group mt"><label>Data</label><input id="fin-data" type="date"></div>
+        <div class="flex-end mt"><button class="btn btn-primary" onclick="addMovimentacao()">✅ Registrar</button></div>
+      </div>
+      <div class="panel"><h2>📈 Entradas x Saídas</h2><div id="fin-chart"></div></div>
+    </div>
+    <div class="panel"><h2>📋 Extrato</h2><div id="fin-table"></div></div>
+  </div>
+  <!-- PRODUÇÃO -->
+  <div id="tab-producao" class="section">
+    <div class="two-cols">
+      <div class="panel">
+        <h2>⏱️ Registrar Sessão de Produção</h2>
+        <div class="form-group"><label>Produto</label><select id="pr-produto"><option value="">Selecione...</option></select></div>
+        <div class="form-group mt"><label>Data</label><input id="pr-data" type="date"></div>
+        <div class="form-group mt"><label>Horas trabalhadas</label><input id="pr-horas" type="number" step="0.5" placeholder="Ex: 2.5"></div>
+        <div class="form-group mt"><label>Quantidade produzida</label><input id="pr-qty" type="number" min="1" placeholder="1"></div>
+        <div class="form-group mt"><label>Observações</label><textarea id="pr-obs" rows="2" placeholder="Cor, encomenda, etc."></textarea></div>
+        <div class="flex-end mt"><button class="btn btn-primary" onclick="addProducao()">✅ Registrar</button></div>
+      </div>
+      <div class="panel"><h2>📊 Estatísticas de Produção</h2><div id="pr-stats"></div></div>
+    </div>
+    <div class="panel"><h2>📋 Histórico de Produção</h2><div id="pr-table"></div></div>
+  </div>
+</main>
+<script>
+let state = { produtos: [], fios: [], financeiro: [], producao: [], calcHistorico: [], finTipo: 'entrada' };
+try { const s = localStorage.getItem('croche_state'); if (s) state = { ...state, ...JSON.parse(s) }; } catch(e) {}
+function save() { try { localStorage.setItem('croche_state', JSON.stringify(state)); } catch(e) {} }
+function fmt(v) { return 'R$ ' + parseFloat(v||0).toFixed(2).replace('.',','); }
+function fmtN(v) { return parseFloat(v||0).toFixed(2).replace('.',','); }
+
+document.getElementById('current-date').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+document.getElementById('fin-data').valueAsDate = new Date();
+document.getElementById('pr-data').valueAsDate = new Date();
+
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  renderAll();
+}
+
+// PRODUTOS
+function addProduto() {
+  const nome = document.getElementById('p-nome').value.trim();
+  if (!nome) { alert('Digite o nome do produto!'); return; }
+  state.produtos.push({ id: Date.now(), nome, cat: document.getElementById('p-cat').value, qty: parseInt(document.getElementById('p-qty').value)||0, preco: parseFloat(document.getElementById('p-preco').value)||0, tempo: parseFloat(document.getElementById('p-tempo').value)||0, custo: parseFloat(document.getElementById('p-custo').value)||0, obs: document.getElementById('p-obs').value });
+  save(); ['p-nome','p-qty','p-preco','p-tempo','p-custo','p-obs'].forEach(id => document.getElementById(id).value='');
+  renderProdutos(); renderDashboard();
+}
+function renderProdutos() {
+  const el = document.getElementById('produtos-table');
+  if (!state.produtos.length) { el.innerHTML = '<div class="empty"><div>🧺</div>Nenhum produto cadastrado</div>'; return; }
+  el.innerHTML = '<table><thead><tr><th>Produto</th><th>Categoria</th><th>Estoque</th><th>Preço</th><th>Custo Mat.</th><th>Tempo</th><th>Margem</th><th></th></tr></thead><tbody>' +
+  state.produtos.map(p => { const lucro=p.preco-p.custo; const mg=p.preco?(lucro/p.preco*100).toFixed(0):0; const bc=p.qty===0?'badge-red':p.qty<3?'badge-yellow':'badge-green'; return `<tr><td><strong>${p.nome}</strong>${p.obs?'<br><small style="color:#9ca3af">'+p.obs+'</small>':''}</td><td>${p.cat}</td><td><span class="badge ${bc}">${p.qty} un.</span></td><td>${fmt(p.preco)}</td><td>${fmt(p.custo)}</td><td>${p.tempo}h</td><td><span style="color:${lucro>=0?'#059669':'#dc2626'}">${fmt(lucro)} (${mg}%)</span></td><td><button class="btn btn-danger" onclick="delProduto(${p.id})">🗑</button></td></tr>`; }).join('') + '</tbody></table>';
+}
+function delProduto(id) { if (!confirm('Remover produto?')) return; state.produtos = state.produtos.filter(p=>p.id!==id); save(); renderProdutos(); renderDashboard(); }
+
+// FIOS
+function addFio() {
+  const nome = document.getElementById('f-nome').value.trim();
+  if (!nome) { alert('Digite o nome!'); return; }
+  state.fios.push({ id: Date.now(), nome, cor: document.getElementById('f-cor').value, marca: document.getElementById('f-marca').value, qty: parseInt(document.getElementById('f-qty').value)||0, custo: parseFloat(document.getElementById('f-custo').value)||0, min: parseInt(document.getElementById('f-min').value)||2 });
+  save(); ['f-nome','f-cor','f-marca','f-qty','f-custo','f-min'].forEach(id => document.getElementById(id).value='');
+  renderFios();
+}
+function renderFios() {
+  const el = document.getElementById('fios-table');
+  if (!state.fios.length) { el.innerHTML = '<div class="empty"><div>🧵</div>Nenhum material cadastrado</div>'; return; }
+  el.innerHTML = '<table><thead><tr><th>Material</th><th>Cor</th><th>Marca</th><th>Qtd</th><th>Custo/un</th><th>Total Investido</th><th>Status</th><th></th></tr></thead><tbody>' +
+  state.fios.map(f => { const st=f.qty===0?'Esgotado':f.qty<=f.min?'Baixo':'OK'; const bc=f.qty===0?'badge-red':f.qty<=f.min?'badge-yellow':'badge-green'; return `<tr><td><strong>${f.nome}</strong></td><td>${f.cor||'-'}</td><td>${f.marca||'-'}</td><td>${f.qty} novelos</td><td>${fmt(f.custo)}</td><td>${fmt(f.custo*f.qty)}</td><td><span class="badge ${bc}">${st}</span></td><td><button class="btn btn-sm btn-success" style="margin-right:4px" onclick="ajustarFio(${f.id})">+/-</button><button class="btn btn-danger" onclick="delFio(${f.id})">🗑</button></td></tr>`; }).join('') + '</tbody></table>';
+}
+function ajustarFio(id) { const f=state.fios.find(x=>x.id===id); const n=prompt('Quantidade atual: '+f.qty+'\nNova quantidade:',f.qty); if(n!==null&&!isNaN(n)){f.qty=parseInt(n);save();renderFios();} }
+function delFio(id) { if(!confirm('Remover?'))return; state.fios=state.fios.filter(f=>f.id!==id); save(); renderFios(); }
+
+// CALC PREÇO
+function calcularPreco() {
+  const mat=parseFloat(document.getElementById('c-material').value)||0;
+  const tempo=parseFloat(document.getElementById('c-tempo').value)||0;
+  const hora=parseFloat(document.getElementById('c-hora').value)||25;
+  const overhead=parseFloat(document.getElementById('c-overhead').value)||0;
+  const margem=parseFloat(document.getElementById('c-margem').value)||0;
+  const desconto=parseFloat(document.getElementById('c-desconto').value)||0;
+  const mdo=tempo*hora; const sub=mat+mdo; const ovV=sub*(overhead/100); const ct=sub+ovV; const mgV=ct*(margem/100); const pf=ct+mgV; const dcV=pf*(desconto/100); const pd=pf-dcV;
+  document.getElementById('calc-result').innerHTML = `<h3>💡 Resultado do Cálculo</h3>
+    <div class="calc-row"><span>Custo de materiais</span><span>${fmt(mat)}</span></div>
+    <div class="calc-row"><span>Mão de obra (${tempo}h × R$${fmtN(hora)}/h)</span><span>${fmt(mdo)}</span></div>
+    <div class="calc-row"><span>Overhead (${overhead}%)</span><span>${fmt(ovV)}</span></div>
+    <div class="calc-row"><span>Custo total</span><span>${fmt(ct)}</span></div>
+    <div class="calc-row"><span>Margem de lucro (${margem}%)</span><span>${fmt(mgV)}</span></div>
+    <div class="calc-row" style="font-size:1.2rem"><span>💎 Preço sugerido</span><span style="color:#7c3aed">${fmt(pf)}</span></div>
+    ${desconto>0?`<div class="calc-row"><span>Com ${desconto}% desconto</span><span>${fmt(pd)}</span></div>`:''}
+    <div style="margin-top:16px"><button class="btn btn-primary" onclick="salvarCalculo(${mat},${tempo},${hora},${overhead},${margem},${pf})">💾 Salvar cálculo</button></div>`;
+}
+function salvarCalculo(mat,tempo,hora,overhead,margem,preco) {
+  const nome=document.getElementById('c-nome').value||'Produto '+(state.calcHistorico.length+1);
+  state.calcHistorico.unshift({nome,mat,tempo,hora,overhead,margem,preco,data:new Date().toLocaleDateString('pt-BR')});
+  save(); renderCalcHistorico();
+}
+function renderCalcHistorico() {
+  const el=document.getElementById('calc-historico');
+  if(!state.calcHistorico.length){el.innerHTML='<div class="empty"><div>🧮</div>Nenhum cálculo salvo</div>';return;}
+  el.innerHTML='<table><thead><tr><th>Produto</th><th>Custo Mat.</th><th>Preço</th><th>Margem</th><th>Data</th><th></th></tr></thead><tbody>'+
+  state.calcHistorico.slice(0,20).map((c,i)=>`<tr><td>${c.nome}</td><td>${fmt(c.mat)}</td><td><strong>${fmt(c.preco)}</strong></td><td>${c.margem}%</td><td>${c.data}</td><td><button class="btn btn-danger" onclick="delCalc(${i})">🗑</button></td></tr>`).join('')+'</tbody></table>';
+}
+function delCalc(i){state.calcHistorico.splice(i,1);save();renderCalcHistorico();}
+
+// FINANCEIRO
+function setFinTipo(tipo) {
+  state.finTipo=tipo;
+  document.getElementById('btn-entrada').className=tipo==='entrada'?'sel-entrada':'';
+  document.getElementById('btn-saida').className=tipo==='saida'?'sel-saida':'';
+}
+function addMovimentacao() {
+  const desc=document.getElementById('fin-desc').value.trim(); const valor=parseFloat(document.getElementById('fin-valor').value);
+  if(!desc||!valor){alert('Preencha descrição e valor!');return;}
+  state.financeiro.push({id:Date.now(),tipo:state.finTipo,desc,valor,cat:document.getElementById('fin-cat').value,data:document.getElementById('fin-data').value});
+  save(); document.getElementById('fin-desc').value=''; document.getElementById('fin-valor').value='';
+  renderFinanceiro(); renderDashboard();
+}
+function renderFinanceiro() {
+  const ent=state.financeiro.filter(f=>f.tipo==='entrada').reduce((s,f)=>s+f.valor,0);
+  const sai=state.financeiro.filter(f=>f.tipo==='saida').reduce((s,f)=>s+f.valor,0);
+  const sal=ent-sai;
+  document.getElementById('fin-cards').innerHTML=`<div class="card green"><div class="card-icon">✅</div><div class="card-label">Total Entradas</div><div class="card-value green">${fmt(ent)}</div></div><div class="card red"><div class="card-icon">❌</div><div class="card-label">Total Saídas</div><div class="card-value red">${fmt(sai)}</div></div><div class="card ${sal>=0?'green':'red'}"><div class="card-icon">💰</div><div class="card-label">Saldo</div><div class="card-value ${sal>=0?'green':'red'}">${fmt(sal)}</div></div>`;
+  const mx=Math.max(ent,sai,1);
+  document.getElementById('fin-chart').innerHTML=`<div class="bar-chart"><div class="bar-row"><div class="bar-label">Entradas</div><div class="bar-bg"><div class="bar-fill" style="width:${ent/mx*100}%;background:#059669"></div></div><div class="bar-val" style="color:#059669">${fmt(ent)}</div></div><div class="bar-row"><div class="bar-label">Saídas</div><div class="bar-bg"><div class="bar-fill" style="width:${sai/mx*100}%;background:#dc2626"></div></div><div class="bar-val" style="color:#dc2626">${fmt(sai)}</div></div><div class="bar-row"><div class="bar-label">Saldo</div><div class="bar-bg"><div class="bar-fill" style="width:${Math.max(sal,0)/mx*100}%;background:#7c3aed"></div></div><div class="bar-val" style="color:#7c3aed">${fmt(sal)}</div></div></div>`;
+  const el=document.getElementById('fin-table');
+  if(!state.financeiro.length){el.innerHTML='<div class="empty"><div>💸</div>Nenhuma movimentação</div>';return;}
+  const s=[...state.financeiro].sort((a,b)=>b.data.localeCompare(a.data));
+  el.innerHTML='<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th></th></tr></thead><tbody>'+
+  s.map(f=>`<tr><td>${f.data?new Date(f.data+'T12:00:00').toLocaleDateString('pt-BR'):'-'}</td><td>${f.desc}</td><td>${f.cat}</td><td><span class="badge ${f.tipo==='entrada'?'badge-green':'badge-red'}">${f.tipo==='entrada'?'Entrada':'Saída'}</span></td><td style="font-weight:600;color:${f.tipo==='entrada'?'#059669':'#dc2626'}">${f.tipo==='entrada'?'+':'-'}${fmt(f.valor)}</td><td><button class="btn btn-danger" onclick="delFin(${f.id})">🗑</button></td></tr>`).join('')+'</tbody></table>';
+}
+function delFin(id){if(!confirm('Remover?'))return;state.financeiro=state.financeiro.filter(f=>f.id!==id);save();renderFinanceiro();renderDashboard();}
+
+// PRODUÇÃO
+function renderPrSelect(){const sel=document.getElementById('pr-produto');sel.innerHTML='<option value="">Selecione...</option>'+state.produtos.map(p=>`<option value="${p.id}">${p.nome}</option>`).join('');}
+function addProducao() {
+  const prodId=document.getElementById('pr-produto').value; const horas=parseFloat(document.getElementById('pr-horas').value);
+  if(!prodId||!horas){alert('Selecione produto e informe horas!');return;}
+  const prod=state.produtos.find(p=>p.id==prodId); const qty=parseInt(document.getElementById('pr-qty').value)||1;
+  state.producao.push({id:Date.now(),prodId,prodNome:prod?prod.nome:'?',data:document.getElementById('pr-data').value,horas,qty,obs:document.getElementById('pr-obs').value});
+  if(prod){prod.qty+=qty;} save(); ['pr-horas','pr-qty','pr-obs'].forEach(id=>document.getElementById(id).value='');
+  renderProducao(); renderProdutos(); renderDashboard();
+}
+function renderProducao() {
+  renderPrSelect();
+  const th=state.producao.reduce((s,p)=>s+p.horas,0); const tp=state.producao.reduce((s,p)=>s+p.qty,0);
+  document.getElementById('pr-stats').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;text-align:center">
+    <div style="padding:20px;background:#f9fafb;border-radius:12px"><div style="font-size:2rem">⏱️</div><div style="font-size:1.5rem;font-weight:700;color:#7c3aed">${th.toFixed(1)}h</div><div style="font-size:0.8rem;color:#6b7280">Total de horas</div></div>
+    <div style="padding:20px;background:#f9fafb;border-radius:12px"><div style="font-size:2rem">🧺</div><div style="font-size:1.5rem;font-weight:700;color:#e11d78">${tp}</div><div style="font-size:0.8rem;color:#6b7280">Peças produzidas</div></div>
+    <div style="padding:20px;background:#f9fafb;border-radius:12px"><div style="font-size:2rem">📅</div><div style="font-size:1.5rem;font-weight:700;color:#059669">${state.producao.length}</div><div style="font-size:0.8rem;color:#6b7280">Sessões registradas</div></div>
+  </div>${tp>0?`<p style="margin-top:16px;color:#6b7280;font-size:0.9rem;text-align:center">⏱️ Média: ${(th/tp).toFixed(1)}h por peça</p>`:''}`;
+  const el=document.getElementById('pr-table');
+  if(!state.producao.length){el.innerHTML='<div class="empty"><div>⏱️</div>Nenhuma sessão registrada</div>';return;}
+  const s=[...state.producao].sort((a,b)=>b.data.localeCompare(a.data));
+  el.innerHTML='<table><thead><tr><th>Data</th><th>Produto</th><th>Horas</th><th>Quantidade</th><th>Observações</th><th></th></tr></thead><tbody>'+
+  s.map(p=>`<tr><td>${p.data?new Date(p.data+'T12:00:00').toLocaleDateString('pt-BR'):'-'}</td><td>${p.prodNome}</td><td>${p.horas}h</td><td>${p.qty} un.</td><td>${p.obs||'-'}</td><td><button class="btn btn-danger" onclick="delPr(${p.id})">🗑</button></td></tr>`).join('')+'</tbody></table>';
+}
+function delPr(id){if(!confirm('Remover?'))return;state.producao=state.producao.filter(p=>p.id!==id);save();renderProducao();}
+
+// DASHBOARD
+function renderDashboard() {
+  const tp=state.produtos.reduce((s,p)=>s+p.qty,0);
+  const ve=state.produtos.reduce((s,p)=>s+(p.qty*p.preco),0);
+  const ent=state.financeiro.filter(f=>f.tipo==='entrada').reduce((s,f)=>s+f.valor,0);
+  const sai=state.financeiro.filter(f=>f.tipo==='saida').reduce((s,f)=>s+f.valor,0);
+  const sal=ent-sai; const th=state.producao.reduce((s,p)=>s+p.horas,0);
+  const bl=state.fios.filter(f=>f.qty<=f.min).length;
+  document.getElementById('dash-cards').innerHTML=`<div class="card rose"><div class="card-icon">🧺</div><div class="card-label">Peças em Estoque</div><div class="card-value rose">${tp}</div></div><div class="card purple"><div class="card-icon">💎</div><div class="card-label">Valor do Estoque</div><div class="card-value purple">${fmt(ve)}</div></div><div class="card ${sal>=0?'green':'red'}"><div class="card-icon">💰</div><div class="card-label">Saldo Financeiro</div><div class="card-value ${sal>=0?'green':'red'}">${fmt(sal)}</div></div><div class="card yellow"><div class="card-icon">⏱️</div><div class="card-label">Horas Trabalhadas</div><div class="card-value yellow">${th.toFixed(1)}h</div></div>${bl?`<div class="card red"><div class="card-icon">⚠️</div><div class="card-label">Materiais Baixo Estoque</div><div class="card-value red">${bl}</div></div>`:''}`;
+  const chartEl=document.getElementById('dash-prod-chart');
+  if(!state.produtos.length){chartEl.innerHTML='<div class="empty"><div>🧺</div>Cadastre seus produtos</div>';}
+  else{const mx=Math.max(...state.produtos.map(p=>p.qty),1);chartEl.innerHTML=state.produtos.slice(0,8).map(p=>`<div class="bar-row"><div class="bar-label">${p.nome.substring(0,14)}</div><div class="bar-bg"><div class="bar-fill" style="width:${p.qty/mx*100}%;background:linear-gradient(90deg,#e11d78,#7c3aed)"></div></div><div class="bar-val">${p.qty} un</div></div>`).join('');}
+  document.getElementById('dash-fin-summary').innerHTML=`<div class="calc-row"><span>💚 Total entradas</span><span style="color:#059669;font-weight:600">${fmt(ent)}</span></div><div class="calc-row"><span>❤️ Total saídas</span><span style="color:#dc2626;font-weight:600">${fmt(sai)}</span></div><div class="calc-row"><span>💰 Saldo atual</span><span style="color:${sal>=0?'#059669':'#dc2626'};font-weight:700;font-size:1.1rem">${fmt(sal)}</span></div><div class="calc-row"><span>🧺 Produtos cadastrados</span><span>${state.produtos.length}</span></div><div class="calc-row"><span>🧵 Tipos de material</span><span>${state.fios.length}</span></div><div class="calc-row"><span>📅 Sessões de produção</span><span>${state.producao.length}</span></div>`;
+}
+
+function renderAll(){renderDashboard();renderProdutos();renderFios();renderFinanceiro();renderProducao();renderCalcHistorico();setFinTipo(state.finTipo||'entrada');}
+renderAll();
+</script>
+</body>
+</html>
